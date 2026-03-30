@@ -8,11 +8,14 @@ import Index from "./pages/Index.tsx";
 import Problems from "./pages/Problems.tsx";
 import ProblemDetail from "./pages/ProblemDetail.tsx";
 import NotFound from "./pages/NotFound.tsx";
+import { Auth0Provider } from "@auth0/auth0-react";
+import Signup from "./pages/Signup.tsx";
+import Signin from "./pages/Signin.tsx";
 
 const queryClient = new QueryClient();
 
 const App = () => (
-  <QueryClientProvider client={queryClient}>
+    <QueryClientProvider client={queryClient}>
     <TooltipProvider>
       <Toaster />
       <Sonner />
@@ -23,8 +26,10 @@ const App = () => (
           <Route path="/problems" element={<Problems />} />
           <Route path="/problem/:id" element={<ProblemDetail />} />
           <Route path="*" element={<NotFound />} />
+          <Route path="/signup" element={<Signup />} /> 
+          <Route path="/signin" element={<Signin />} />
         </Routes>
-      </BrowserRouter>
+      </BrowserRouter>  
     </TooltipProvider>
   </QueryClientProvider>
 );

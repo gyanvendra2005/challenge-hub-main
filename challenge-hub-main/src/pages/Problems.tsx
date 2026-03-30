@@ -1,175 +1,10 @@
-// import { useState, useMemo } from "react";
-// import { Link, useSearchParams } from "react-router-dom";
-// import { CheckCircle2, Circle, Search, Filter } from "lucide-react";
-// import { Input } from "@/components/ui/input";
-// import { Badge } from "@/components/ui/badge";
-// import { Button } from "@/components/ui/button";
-// import {
-//   problems,
-//   topicsList,
-//   type Difficulty,
-//   type Topic,
-// } from "@/data/problems";
-// import {
-//   Popover,
-//   PopoverContent,
-//   PopoverTrigger,
-// } from "@/components/ui/popover";
-
-// const difficultyVariant = (d: Difficulty) =>
-//   d === "Easy" ? "easy" : d === "Medium" ? "medium" : "hard";
-
-// const ProblemsPage = () => {
-//   const [searchParams] = useSearchParams();
-//   const initialTopic = searchParams.get("topic") as Topic | null;
-
-//   const [search, setSearch] = useState("");
-//   const [selectedDifficulty, setSelectedDifficulty] =
-//     useState<Difficulty | null>(null);
-//   const [selectedTopics, setSelectedTopics] = useState<Topic[]>(
-//     initialTopic ? [initialTopic] : [],
-//   );
-//   const [showFilters, setShowFilters] = useState(!!initialTopic);
-
-//   const toggleTopic = (t: Topic) =>
-//     setSelectedTopics((prev) =>
-//       prev.includes(t) ? prev.filter((x) => x !== t) : [...prev, t],
-//     );
-
-//   const filtered = useMemo(() => {
-//     return problems.filter((p) => {
-//       if (search && !p.title.toLowerCase().includes(search.toLowerCase()))
-//         return false;
-//       if (selectedDifficulty && p.difficulty !== selectedDifficulty)
-//         return false;
-//       if (
-//         selectedTopics.length &&
-//         !selectedTopics.some((t) => p.topics.includes(t))
-//       )
-//         return false;
-//       return true;
-//     });
-//   }, [search, selectedDifficulty, selectedTopics]);
-
-//   const topics = [
-//    "Array",
-//    "String",
-//    "Dynamic Programming",
-//    "Graph",
-//    "Tree",
-//    "Math",
-//    "Greedy",
-//    "Backtracking",
-//    "Two Pointers",
-//    "Sliding Window",
-//    "Heap",
-//    "Hash Table",
-//    "Linked List",
-//    "Stack",
-//    "Queue",
-//    "Recursion",
-//    "Bit Manipulation",
-
-//   ]
-
-//   return (
-//     <div className="min-h-screen">
-//       <div className="container py-8 space-y-6">
-//         {/* Header */}
-//         <div className="space-y-1">
-//           <h1 className="text-3xl font-bold">Problem Set</h1>
-//           <p className="text-muted-foreground">
-//             {filtered.length} of {problems.length} problems
-//           </p>
-//         </div>
-
-//         {/* Search & Filter Toggle */}
-//         <div className="flex gap-3">
-//           <div className="relative flex-1">
-//             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-//             <Input
-//               placeholder="Search problems..."
-//               value={search}
-//               onChange={(e) => setSearch(e.target.value)}
-//               className="pl-10 bg-card border-border"
-//             />
-//           </div>
-//           <Button
-//             variant={showFilters ? "default" : "outline"}
-//             onClick={() => setShowFilters(!showFilters)}
-//             className="gap-2"
-//           >
-//             <Filter className="h-4 w-4" /> Filters
-//           </Button>
-//         </div>
-
-//         {/* Filters */}
-//         {showFilters && (
-//           <div className="space-y-4 rounded-lg border border-border bg-card p-4 animate-fade-in">
-//             <div className="space-y-2">
-//               <p className="text-sm font-medium text-muted-foreground">
-//                 Difficulty
-//               </p>
-//               <div className="flex gap-2">
-//                 {(["Easy", "Medium", "Hard"] as Difficulty[]).map((d) => (
-//                   <Button
-//                     key={d}
-//                     size="sm"
-//                     variant={selectedDifficulty === d ? "default" : "outline"}
-//                     onClick={() =>
-//                       setSelectedDifficulty(selectedDifficulty === d ? null : d)
-//                     }
-//                     className={selectedDifficulty === d ? "" : "border-border"}
-//                   >
-//                     {d}
-//                   </Button>
-//                 ))}
-//               </div>
-//             </div>
-//             <div className="space-y-2">
-//               <p className="text-sm font-medium text-muted-foreground">
-//                 Topics
-//               </p>
-//               <div className="flex flex-wrap gap-2">
-//                 {topicsList.map((t) => (
-//                   <Badge
-//                     key={t}
-//                     variant={selectedTopics.includes(t) ? "default" : "topic"}
-//                     className="cursor-pointer"
-//                     onClick={() => toggleTopic(t)}
-//                   >
-//                     {t}
-//                   </Badge>
-//                 ))}
-//               </div>
-//             </div>
-//           </div>
-//         )}
-
-       
-
-//           {filtered.length === 0 && (
-//             <div className="py-16 text-center text-muted-foreground">
-//               No problems match your filters.
-//             </div>
-//           )}
-//         </div>
-//       </div>
-//     </div>
-//   );
-// };
-
-// export default ProblemsPage;
-
-
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { CheckCircle2, Circle, Search, Filter } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
-  problems,
   topicsList,
   type Difficulty,
   type Topic,
@@ -182,6 +17,7 @@ import {
   AccordionContent,
 } from "@/components/ui/accordion";
 import { Progress } from "@/components/ui/progress";
+import axios from "axios";
 
 const difficultyVariant = (d: Difficulty) =>
   d === "Easy" ? "easy" : d === "Medium" ? "medium" : "hard";
@@ -191,6 +27,7 @@ const difficulties: Difficulty[] = ["Easy", "Medium", "Hard"];
 const ProblemsPage = () => {
   const [searchParams] = useSearchParams();
   const initialTopic = searchParams.get("topic") as Topic | null;
+  const [problems, setProblems] = useState([]);
 
   const [search, setSearch] = useState("");
   const [selectedDifficulty, setSelectedDifficulty] =
@@ -205,7 +42,23 @@ const ProblemsPage = () => {
       prev.includes(t) ? prev.filter((x) => x !== t) : [...prev, t],
     );
 
-  //FILTERED DATA
+// FETCH PROBLEMS FROM API
+const fetchProblems = async () => {
+  try {
+    const response = await axios("http://localhost:4000/api/problems");
+    console.log(response.data.data);
+    setProblems(response.data.data);
+  } catch (error) {
+    console.error("Error fetching problems:", error);
+  }
+}
+// Fetch problems on component mount
+useEffect(() => {
+  fetchProblems();
+}, []);
+
+
+//FILTERED DATA
   const filtered = useMemo(() => {
     return problems.filter((p) => {
       if (search && !p.title.toLowerCase().includes(search.toLowerCase()))
@@ -219,7 +72,7 @@ const ProblemsPage = () => {
         return false;
       return true;
     });
-  }, [search, selectedDifficulty, selectedTopics]);
+  }, [search, selectedDifficulty, selectedTopics, problems]);
 
   //GROUP BY TOPIC + DIFFICULTY
   const grouped = useMemo(() => {
@@ -239,7 +92,7 @@ const ProblemsPage = () => {
     });
 
     return map;
-  }, [filtered]);
+  }, [filtered, problems]);
 
   return (
     <div className="min-h-screen">

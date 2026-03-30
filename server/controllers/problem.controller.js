@@ -8,7 +8,8 @@ export const getAllProblems = async (req, res) => {
         createdAt: "desc",
       },
     });
-
+   console.log(problems);
+   
     res.json({
       success: true,
       count: problems.length,
@@ -30,10 +31,7 @@ export const getProblemById = async (req, res) => {
     const { id } = req.params;
 
     const problem = await prisma.problem.findUnique({
-      where: { id },
-      include: {
-        // testcases: true,
-      },
+      where: { id }
     });
 
     if (!problem) {

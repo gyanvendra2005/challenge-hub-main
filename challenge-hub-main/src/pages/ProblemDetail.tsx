@@ -11,11 +11,18 @@ import {
   Pause,
   ListRestart,
   Repeat,
+  Loader2,
+  Bug,
+  Sparkles,
+  ActivitySquareIcon,
+  LeafyGreenIcon,
+  CheckCircle,
+  Dot,
+  DotIcon,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { problems } from "@/data/problems";
 import type { Difficulty } from "@/data/problems";
 import CodeEditor from "@/components/Codeeditor";
 import {
@@ -25,6 +32,7 @@ import {
 } from "@/components/ui/resizable";
 import { useCallback, useEffect, useState } from "react";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import axios from "axios";
 
 const difficultyVariant = (d: Difficulty) =>
   d === "Easy" ? "easy" : d === "Medium" ? "medium" : "hard";
@@ -59,8 +67,47 @@ const sampleDescriptions: Record<
 
 const ProblemDetail = () => {
   const { id } = useParams();
-  const problem = problems.find((p) => p.id === Number(id));
-  
+  const [problem, setProblem] = useState(null);
+  const [flag, setFlag] = useState(true);
+  const [code, setCode] = useState(`// Start coding here...`);
+  const [aiOutput, setAiOutput] = useState(
+    "AI explanation will appear here...",
+  );
+  const [isloading, setIsLoading] = useState(false);
+  const [activeTab, setActiveTab] = useState("explain");
+  const [testCases, setTestCases] = useState([]);
+
+  // range 0-10
+  const randomActive = Math.floor(Math.random() * 10);
+
+  const fetchProblem = async () => {
+    try {
+      const response = await axios(`http://localhost:4000/api/problems/${id}`);
+      // console.log(response.data.data.title);
+      // console.log(response.data.data.description);
+      // console.log(response.data.data.difficulty);
+      // console.log(response.data.data.topics);
+
+      setProblem(response.data.data);
+    } catch (error) {
+      console.error("Error fetching problem:", error);
+    }
+  };
+
+  const fetchTestCases = async () => {
+    try {
+      const response = await axios(`http://localhost:4000/api/problems/${id}/testcases`);
+      console.log(response.data.data);
+      setTestCases(response.data.data);
+    } catch (error) {
+      console.error("Error fetching test cases:", error);
+    }
+  };
+
+  useEffect(() => {
+    fetchProblem();
+    fetchTestCases();
+  }, [id]);
 
   if (!problem) {
     return (
@@ -75,8 +122,8 @@ const ProblemDetail = () => {
     );
   }
 
-  const desc = sampleDescriptions[problem.id] || {
-    description: `Solve the "${problem.title}" problem.\n\nThis is a ${problem.difficulty.toLowerCase()} level problem involving ${problem.topics.join(", ").toLowerCase()}.\n\nImplement an efficient solution considering the time and space complexity trade-offs.`,
+  const desc = {
+    description: problem.description || "No description available.",
     examples: [
       {
         input: "See problem constraints",
@@ -89,192 +136,331 @@ const ProblemDetail = () => {
     ],
   };
 
+  // for explanation
+  const explainCode = async () => {
+    try {
+      setIsLoading(true);
+      const res = await axios.post("http://localhost:4000/api/ai/explain", {
+        code,
+      });
+
+      setAiOutput(res.data.explanation);
+      console.log(res.data.explanation);
+      setIsLoading(false);
+    } catch (err) {
+      console.error(err);
+      setIsLoading(false);
+    }
+  };
+
+  // for hint
+  const getHint = async () => {
+    try {
+      setIsLoading(true);
+      const res = await axios.post("http://localhost:4000/api/ai/hints", {
+        code: problem.title,
+      });
+
+      setAiOutput(res.data.explanation);
+      console.log(res.data.explanation);
+      setIsLoading(false);
+    } catch (err) {
+      console.error(err);
+      setIsLoading(false);
+    }
+  };
+
+  // for finding bugs in code
+  const findBugs = async () => {
+    try {
+      setIsLoading(true);
+      const res = await axios.post("http://localhost:4000/api/ai/bugs", {
+        code,
+      });
+
+      setAiOutput(res.data.explanation);
+      console.log(res.data.explanation);
+      setIsLoading(false);
+    } catch (err) {
+      console.error(err);
+      setIsLoading(false);
+    }
+  };
+
   return (
-    <div className="">
-        <ResizablePanelGroup direction="horizontal">
-          <ResizablePanel
-           defaultSize={40}
-                minSize={30}
-          >
-           <ScrollArea className="h-[90vh]  rounded-md">
-             <div className="rounded-lg border border-border bg-card overflow-hidden">
-              <Tabs defaultValue="description">
-                <TabsList className="w-full justify-start rounded-none border-b border-border bg-transparent px-4 pt-2">
-                  <TabsTrigger
-                    value="description"
-                    className="gap-1.5 data-[state=active]:bg-transparent data-[state=active]:border-b-2 data-[state=active]:border-primary rounded-none"
-                  >
-                    <BookOpen className="h-3.5 w-3.5" /> Description
-                  </TabsTrigger>
-                  <TabsTrigger
-                    value="hints"
-                    className="gap-1.5 data-[state=active]:bg-transparent data-[state=active]:border-b-2 data-[state=active]:border-primary rounded-none"
-                  >
-                    <Lightbulb className="h-3.5 w-3.5" /> Hints
-                  </TabsTrigger>
-                </TabsList>
+    <ResizablePanelGroup direction="horizontal" className="h-[90vh]">
+      <ResizablePanel defaultSize={20} minSize={15}>
+        <ScrollArea className="h-[90vh] rounded-md">
+          <div className="rounded-lg border border-border bg-card overflow-hidden">
+            <Tabs defaultValue="description">
+              <TabsList className="w-full justify-start rounded-none border-b border-border bg-transparent px-4 pt-2">
+                <TabsTrigger
+                  value="description"
+                  className="gap-1.5 data-[state=active]:bg-transparent data-[state=active]:border-b-2 data-[state=active]:border-primary rounded-none"
+                >
+                  <BookOpen className="h-3.5 w-3.5" /> Description
+                </TabsTrigger>
+                <TabsTrigger
+                  value="hints"
+                  className="gap-1.5 data-[state=active]:bg-transparent data-[state=active]:border-b-2 data-[state=active]:border-primary rounded-none"
+                >
+                  <Lightbulb className="h-3.5 w-3.5" /> Hints
+                </TabsTrigger>
+                <div className="ml-auto flex items-center text-xs font-medium">
+                  <span className="flex items-center rounded-full">
+                    <DotIcon className="h-8 w-8  text-green-500" />
+                    {randomActive}
+                  </span>
+                </div>
+              </TabsList>
 
-                <TabsContent value="description" className="p-6 space-y-6">
-
-                   {/* Header */}
-        <div className="flex items-start justify-between gap-4">
-          <div className="space-y-3">
-            <div className="flex items-center gap-3">
-              <span className="text-muted-foreground font-mono text-sm">
-                #{problem.id}
-              </span>
-              <h1 className="text-2xl md:text-3xl font-bold">
-                {problem.title}
-              </h1>
-            </div>
-            <div className="flex items-center gap-3 flex-wrap">
-              <Badge variant={difficultyVariant(problem.difficulty)}>
-                {problem.difficulty}
-              </Badge>
-              {problem.topics.map((t) => (
-                <Badge key={t} variant="topic">
-                  {t}
-                </Badge>
-              ))}
-            </div>
-          </div>
-           {/* solved//unsolved */}
-              <div>
-                {problem.solved ? (
-              <div className="flex justify-end items-center gap-1.5 text-easy text-sm font-medium">
-                <CheckCircle2 className="h-4 w-4" /> Solved
-              </div>
-            ) : (
-              <div className="flex justify-end items-center gap-1.5 text-muted-foreground text-sm">
-                <Circle className="h-4 w-4" /> Unsolved
-              </div>
-            )}
-              </div>
-          </div>
-                  <div className="prose prose-invert prose-sm max-w-none">
-                    {desc.description.split("\n").map((line, i) => (
-                      <p
-                        key={i}
-                        className="text-sm text-foreground/90 leading-relaxed"
-                      >
-                        {line.split("`").map((part, j) =>
-                          j % 2 === 1 ? (
-                            <code
-                              key={j}
-                              className="bg-muted px-1.5 py-0.5 rounded text-primary font-mono text-xs"
-                            >
-                              {part}
-                            </code>
-                          ) : (
-                            <span key={j}>{part}</span>
-                          ),
-                        )}
-                      </p>
-                    ))}
+              <TabsContent value="description" className="p-6 space-y-6">
+                {/* Header */}
+                <div className="flex items-start justify-between gap-4">
+                  <div className="space-y-3">
+                    <div className="flex items-center gap-3">
+                      <span className="text-muted-foreground font-mono text-sm">
+                        {problem.id}
+                      </span>
+                      <h1 className="text-md md:text-xl font-bold">
+                        {problem.title}
+                      </h1>
+                    </div>
+                    <div className="flex items-center gap-3 flex-wrap">
+                      <Badge variant={difficultyVariant(problem.difficulty)}>
+                        {problem.difficulty}
+                      </Badge>
+                      {problem.topics.map((t) => (
+                        <Badge key={t} variant="topic">
+                          {t}
+                        </Badge>
+                      ))}
+                    </div>
                   </div>
+                  {/* solved//unsolved */}
+                  <div>
+                    {problem.solved ? (
+                      <div className="flex justify-end items-center gap-1.5 text-easy text-sm font-medium">
+                        <CheckCircle2 className="h-4 w-4" /> Solved
+                      </div>
+                    ) : (
+                      <div className="flex justify-end items-center gap-1.5 text-muted-foreground text-sm">
+                        <Circle className="h-4 w-4" /> Unsolved
+                      </div>
+                    )}
+                  </div>
+                </div>
+                <div className="prose prose-invert prose-sm max-w-none">
+                  {desc.description.split("\n").map((line, i) => (
+                    <p
+                      key={i}
+                      className="text-sm text-foreground/90 leading-relaxed"
+                    >
+                      {line.split("`").map((part, j) =>
+                        j % 2 === 1 ? (
+                          <code
+                            key={j}
+                            className="bg-muted px-1.5 py-0.5 rounded text-primary font-mono text-xs"
+                          >
+                            {part}
+                          </code>
+                        ) : (
+                          <span key={j}>{part}</span>
+                        ),
+                      )}
+                    </p>
+                  ))}
+                </div>
 
-                  {desc.examples.map((ex, i) => (
-                    <div key={i} className="space-y-2">
-                      <p className="text-sm font-semibold">Example {i + 1}:</p>
-                      <div className="rounded-md bg-muted p-4 space-y-1 font-mono text-xs">
-                        <p>
-                          <span className="text-muted-foreground">Input:</span>{" "}
-                          <span className="text-foreground">{ex.input}</span>
-                        </p>
-                        <p>
-                          <span className="text-muted-foreground">Output:</span>{" "}
-                          <span className="text-primary">{ex.output}</span>
-                        </p>
-                        {ex.explanation && (
+                {testCases.map((ex, i) => (
+                  <div key={i} className="space-y-2">
+                    <p className="text-sm font-semibold">Example {i + 1}:</p>
+                    <div className="rounded-md bg-muted p-4 space-y-1 font-mono text-xs">
+                      <p>
+                        <span className="text-muted-foreground">Input:</span>{" "}
+                        <span className="text-primary">{ex.input}</span>
+                      </p>
+                          <p>
+                            <span className="text-muted-foreground">Output:</span>{" "}
+                            <span className="text-primary">{ex.output}</span>
+                          </p>
+                      {/* {ex.explanation && (
                           <p className="text-muted-foreground pt-1">
                             {ex.explanation}
                           </p>
-                        )}
-                      </div>
-                    </div>
-                  ))}
-
-                  <div className="space-y-2">
-                    <p className="text-sm font-semibold">Constraints:</p>
-                    <ul className="space-y-1">
-                      {desc.constraints.map((c, i) => (
-                        <li
-                          key={i}
-                          className="text-sm text-muted-foreground flex items-start gap-2"
-                        >
-                          <span className="text-primary mt-1.5 text-[6px]">
-                            ●
-                          </span>{" "}
-                          <code className="font-mono text-xs">{c}</code>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-
-                  <div className="flex items-center gap-4 pt-4 border-t border-border">
-                    <span className="text-xs text-muted-foreground">
-                      Acceptance:{" "}
-                      <span className="font-mono text-foreground">
-                        {problem.acceptance}%
-                      </span>
-                    </span>
-                  </div>
-                </TabsContent>
-
-                <TabsContent value="hints" className="p-6">
-                  <div className="space-y-4">
-                    <div className="rounded-md bg-muted p-4 border-l-2 border-medium">
-                      <p className="text-sm text-muted-foreground">
-                        💡 Think about what data structure allows O(1) lookups.
-                        Can you trade space for time?
-                      </p>
-                    </div>
-                    <div className="rounded-md bg-muted p-4 border-l-2 border-primary">
-                      <p className="text-sm text-muted-foreground">
-                        💡 Consider using a hash map to store values you've seen
-                        and their indices.
-                      </p>
+                        )} */}
                     </div>
                   </div>
-                </TabsContent>
-              </Tabs>
-            </div>
-           </ScrollArea>
-          </ResizablePanel>
-          <ResizableHandle />
-          <ResizablePanel>
-            <ResizablePanelGroup direction="vertical"
-             className="min-h-[200px]  rounded-lg border"
-            >
-              <ResizablePanel
-                defaultSize={60}
-                minSize={30}
-              >
-                <div className=" gap-6">
-                  {/* Right: Code Editor placeholder */}
-                  <div className="rounded-lg border border-border bg-card overflow-hidden flex flex-col">
-                    <CodeEditor />
-                  </div>
+                ))}
+
+                <div className="space-y-2">
+                  <p className="text-sm font-semibold">Constraints:</p>
+                  <ul className="space-y-1">
+                    {desc.constraints.map((c, i) => (
+                      <li
+                        key={i}
+                        className="text-sm text-muted-foreground flex items-start gap-2"
+                      >
+                        <span className="text-primary mt-1.5 text-[6px]">
+                          ●
+                        </span>{" "}
+                        <code className="font-mono text-xs">{c}</code>
+                      </li>
+                    ))}
+                  </ul>
                 </div>
-              </ResizablePanel>
-              <ResizableHandle />
-              <ResizablePanel
-                defaultSize={40}
-                minSize={30}
-              >
-                <div className="rounded-lg h-full min-h-[200px] border border-border bg-card overflow-hidden">
-                  <div className="p-4">
+
+                <div className="flex items-center gap-4 pt-4 border-t border-border">
+                  <span className="text-xs text-muted-foreground">
+                    Acceptance:{" "}
+                    <span className="font-mono text-foreground">
+                      {problem.acceptance}%
+                    </span>
+                  </span>
+                </div>
+              </TabsContent>
+
+              <TabsContent value="hints" className="p-6">
+                <div className="space-y-4">
+                  <div className="rounded-md bg-muted p-4 border-l-2 border-medium">
                     <p className="text-sm text-muted-foreground">
-                      Console output and test case results will appear here.
+                      💡 Think about what data structure allows O(1) lookups.
+                      Can you trade space for time?
+                    </p>
+                  </div>
+                  <div className="rounded-md bg-muted p-4 border-l-2 border-primary">
+                    <p className="text-sm text-muted-foreground">
+                      💡 Consider using a hash map to store values you've seen
+                      and their indices.
                     </p>
                   </div>
                 </div>
-              </ResizablePanel>
-            </ResizablePanelGroup>
+              </TabsContent>
+            </Tabs>
+          </div>
+        </ScrollArea>
+      </ResizablePanel>
+      <ResizableHandle />
+      <ResizablePanel defaultSize={30} minSize={20}>
+        <ResizablePanelGroup
+          direction="vertical"
+          className="h-full rounded-lg border"
+        >
+          <ResizablePanel defaultSize={60} minSize={30}>
+            <div className=" gap-6">
+              {/* Right: Code Editor placeholder */}
+              <div className="rounded-lg border border-border bg-card overflow-hidden flex flex-col">
+                <CodeEditor
+                  flag={flag}
+                  setFlag={setFlag}
+                  code={code}
+                  setCode={setCode}
+                />
+              </div>
+            </div>
+          </ResizablePanel>
+          <ResizableHandle />
+          <ResizablePanel defaultSize={40} minSize={30}>
+            <div className="rounded-lg h-full  border border-border bg-card overflow-hidden">
+              <div className="p-4">
+                <p className="text-sm text-muted-foreground">
+                  {testCases.map((tc, i) => (
+                    <div key={i} className="mb-4">
+                      <p className="text-xs text-muted-foreground">Test Case {i + 1}:</p>
+                      <div className="rounded-md bg-muted p-3 font-mono text-xs">
+                        <p>
+                          <span className="text-muted-foreground">Input:</span>{" "}
+                          <span className="text-primary">{tc.input}</span>
+                        </p>
+                        <p>
+                          <span className="text-muted-foreground">Expected Output:</span>{" "}
+                          <span className="text-primary">{tc.output}</span>
+                        </p>
+                      </div>
+                    </div>
+                  ))}
+                </p>
+              </div>
+            </div>
           </ResizablePanel>
         </ResizablePanelGroup>
-      </div>
-    // </div>
+      </ResizablePanel>
+      <ResizableHandle />
+      <ResizablePanel
+        defaultSize={25}
+        minSize={10}
+        className={`${flag ? "hidden" : ""}`}
+      >
+        <div className="rounded-xl h-full min-h-[120px] border border-border bg-card shadow-sm overflow-hidden">
+          {/* HEADER */}
+          <div className="flex items-center justify-between px-4 py-3 border-b border-border">
+            <h2 className="text-sm font-semibold flex items-center gap-2">
+              <Sparkles className="w-4 h-4 text-purple-500" />
+              AI Assistant
+            </h2>
+
+            <div className="flex gap-2">
+              <Button
+                variant={activeTab === "explain" ? "default" : "outline"}
+                size="sm"
+                onClick={() => {
+                  setActiveTab("explain");
+                  explainCode();
+                }}
+                className="gap-1"
+              >
+                <Sparkles className="w-4 h-4" />
+                Explain
+              </Button>
+
+              <Button
+                variant={activeTab === "hint" ? "default" : "outline"}
+                size="sm"
+                onClick={() => {
+                  setActiveTab("hint");
+                  getHint();
+                }}
+                className="gap-1"
+              >
+                <Lightbulb className="w-4 h-4" />
+                Hint
+              </Button>
+
+              <Button
+                variant={activeTab === "debug" ? "default" : "outline"}
+                size="sm"
+                onClick={() => {
+                  setActiveTab("debug");
+                  findBugs();
+                }}
+                className="gap-1"
+              >
+                <Bug className="w-4 h-4" />
+                Debug
+              </Button>
+            </div>
+          </div>
+
+          {/*  CONTENT */}
+          <div className="p-4 text-sm">
+            {isloading ? (
+              <div className="flex items-center gap-2 text-muted-foreground">
+                <Loader2 className="w-4 h-4 animate-spin" />
+                <span>AI is thinking...</span>
+              </div>
+            ) : aiOutput ? (
+              <div className="whitespace-pre-line leading-relaxed text-foreground">
+                {aiOutput}
+              </div>
+            ) : (
+              <div className="text-muted-foreground text-center py-6">
+                Click a button to get AI help ✨
+              </div>
+            )}
+          </div>
+        </div>
+      </ResizablePanel>
+    </ResizablePanelGroup>
   );
 };
 

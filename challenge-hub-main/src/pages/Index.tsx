@@ -1,14 +1,14 @@
 import { Link } from "react-router-dom";
 import { Code2, Terminal, Trophy, Zap, ChevronRight, BarChart3 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { problems } from "@/data/problems";
+// import { problems } from "@/data/problems";
 
 const stats = {
-  total: problems.length,
-  solved: problems.filter((p) => p.solved).length,
-  easy: problems.filter((p) => p.difficulty === "Easy").length,
-  medium: problems.filter((p) => p.difficulty === "Medium").length,
-  hard: problems.filter((p) => p.difficulty === "Hard").length,
+  total: 13,
+  solved: 0,
+  easy: 4,
+  medium: 4,
+  hard: 5,
 };
 
 const HeroSection = () => (
@@ -59,8 +59,8 @@ const StatsSection = () => (
     <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
       <StatCard icon={Code2} label="Total Problems" value={stats.total} />
       <StatCard icon={Trophy} label="Solved" value={`${stats.solved}/${stats.total}`} color="text-primary" />
-      <StatCard icon={Zap} label="Easy Solved" value={problems.filter(p => p.difficulty === "Easy" && p.solved).length} color="text-easy" />
-      <StatCard icon={BarChart3} label="Acceptance Avg" value={`${Math.round(problems.reduce((a, b) => a + b.acceptance, 0) / problems.length)}%`} />
+      <StatCard icon={Zap} label="Easy Solved" value={stats.easy} color="text-easy" />
+      <StatCard icon={BarChart3} label="Acceptance Avg" value={`4%`} />
     </div>
   </section>
 );
@@ -76,12 +76,7 @@ const TopicCard = ({ topic, count }: { topic: string; count: number }) => (
 );
 
 const TopicsSection = () => {
-  const topicCounts = problems.reduce((acc, p) => {
-    p.topics.forEach((t) => {
-      acc[t] = (acc[t] || 0) + 1;
-    });
-    return acc;
-  }, {} as Record<string, number>);
+  const topicCounts = 3;
 
   return (
     <section className="container py-16 border-t border-border">

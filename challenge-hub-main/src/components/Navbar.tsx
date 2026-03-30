@@ -10,6 +10,13 @@ const navLinks = [
 const Navbar = () => {
   const [mobileOpen, setMobileOpen] = useState(false);
   const location = useLocation();
+  const isAuthenticated = !!localStorage.getItem("token"); 
+
+  const haddlesign = () => {
+    if (!isAuthenticated) {
+      window.location.href = "/signin";
+    }
+  };
 
   return (
     <nav className="sticky top-0 z-50 border-b border-border bg-background/80 backdrop-blur-xl">
@@ -34,8 +41,12 @@ const Navbar = () => {
               {link.label}
             </Link>
           ))}
-          <Button size="sm" variant="outline" className="border-border font-mono text-xs">
-            Sign In
+          <Button size="sm" variant="outline" className="border-border font-mono text-xs" onClick={haddlesign}>
+            {isAuthenticated ? (
+              <Link to="/profile">Profile</Link>
+            ) : (
+              <Link to="/signin">Sign In</Link>
+            )}
           </Button>
         </div>
 

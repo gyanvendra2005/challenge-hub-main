@@ -1,14 +1,16 @@
 import Editor from "@monaco-editor/react";
 import { useEffect, useState } from "react";
 import { Button } from "./ui/button";
-import { Bot, Pause, Play, Repeat, Sparkles, Timer } from "lucide-react";
+import { Bot, Loader, Pause, Play, Repeat, Sparkles, Timer } from "lucide-react";
+import axios from "axios";
 
-function CodeEditor() {
-  const [code, setCode] = useState(`// Start coding here...`);
+function CodeEditor({flag, setFlag, code, setCode}: {flag: boolean, setFlag: React.Dispatch<React.SetStateAction<boolean>>, code: string, setCode: React.Dispatch<React.SetStateAction<string>>}) {
   const [language, setLanguage] = useState("cpp");
-
-  const [count, setCount] = useState(0);
+  const [aiOutput, setAiOutput] = useState("");
+ const [count, setCount] = useState(0);
+ 
   const [timer, setTimer] = useState(false);
+  const [isloading, setIsLoading] = useState(false);
 
   useEffect(() => {
     let interval;
@@ -23,6 +25,29 @@ function CodeEditor() {
       if (interval) clearInterval(interval);
     };
   }, [timer]);
+
+
+const togleFlag = () => {
+  setFlag(!flag);
+  console.log(flag);
+}
+
+const submitCode = async () => {
+  setIsLoading(true);
+  try {
+    
+  const res =await axios.post("http://localhost:4000/api/code/submit", {
+  code,
+  language: "cpp",
+  problemId: "060bf691-4c84-49d5-a320-6e2caebe03f9" });
+  setAiOutput(res.data.output);
+console.log(res.data);
+  } catch (error) {
+    console.error("Error submitting code:", error);
+  } finally {
+    setIsLoading(false);
+  }
+  }
 
   return (
     <div className="rounded-lg border border-border bg-card overflow-hidden flex flex-col">
@@ -52,13 +77,16 @@ function CodeEditor() {
             variant="outline"
             size="sm"
             className="rounded-none bg-card text-green-600"
+            onClick={submitCode}
+            disabled={isloading}
           >
-            Submit
+            {isloading ? ( <Loader className="mr-1 h-4 w-4 animate-spin" /> ) : ( "Submit" )}
           </Button>
           <Button
             variant="outline"
             size="sm"
             className="rounded-l-none rounded-r-md bg-card text-blue-500"
+            onClick={togleFlag}
           >
             {/* AI Assistant */}
             {/* <Bot/> */}
