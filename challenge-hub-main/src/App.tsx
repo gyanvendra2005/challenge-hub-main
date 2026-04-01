@@ -11,6 +11,9 @@ import NotFound from "./pages/NotFound.tsx";
 import { Auth0Provider } from "@auth0/auth0-react";
 import Signup from "./pages/Signup.tsx";
 import Signin from "./pages/Signin.tsx";
+import Profile from "./pages/Profile.tsx";
+import CSFundamentalsPage from "./pages/CsFundamentals.tsx";
+import OOPSPage from "./pages/OOPsPage.tsx";
 
 const queryClient = new QueryClient();
 
@@ -28,6 +31,9 @@ const App = () => (
           <Route path="*" element={<NotFound />} />
           <Route path="/signup" element={<Signup />} /> 
           <Route path="/signin" element={<Signin />} />
+          <Route path="/profile" element={<Profile />} />
+          <Route path="/cs-fundamentals" element={<CSFundamentalsPage />}/>
+          <Route path="/cs-fundamentals/oops" element={<OOPSPage />} />
         </Routes>
       </BrowserRouter>  
     </TooltipProvider>

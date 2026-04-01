@@ -9,6 +9,8 @@ import insertRoutes from "./routes/insert.route.js";
 import aiRoutes from "./routes/openrouter.route.js";
 import signupRoutes from "./routes/signup.route.js";
 import signinRoutes from "./routes/signin.route.js";
+import {authMiddleware} from "./middlerwares/user.middler.js";
+import userRoutes from "./routes/user.route.js";
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -30,6 +32,8 @@ app.use("/api/ai", aiRoutes);
 app.use("/api/code", codeRoutes);
 app.use("/api/signup", signupRoutes);
 app.use("/api/signin", signinRoutes);
+app.use("/api/profile", authMiddleware, userRoutes);
+app.use("/api/skills", authMiddleware, userRoutes);
 
 
 // db test route

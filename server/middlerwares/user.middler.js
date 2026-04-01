@@ -1,7 +1,11 @@
 import jwt from "jsonwebtoken";
 
 export const authMiddleware = (req, res, next) => {
+    console.log("in middle");
+    
   const token = req.headers.authorization?.split(" ")[1];
+  console.log(token);
+  
 
   if (!token) return res.status(401).json({ error: "No token" });
 
@@ -9,7 +13,8 @@ export const authMiddleware = (req, res, next) => {
     const decoded = jwt.verify(token, "secretkey");
     req.userId = decoded.userId;
     next();
-  } catch {
+  } catch (error) {
+    console.error("Error verifying token:", error);
     res.status(401).json({ error: "Invalid token" });
   }
 };

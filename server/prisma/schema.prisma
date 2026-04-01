@@ -18,7 +18,12 @@ model User {
   email     String   @unique
   password  String
   createdAt DateTime @default(now())
-
+  lastLogin DateTime?
+  currentStreak Int     @default(0)
+  longestStreak Int     @default(0)
+  points Int @default(0)
+  skills String[]
+  totalActivityDays Int @default(0)
   submissions Submission[]
 }
 
@@ -30,7 +35,7 @@ model Problem {
   topics      String[]
   acceptance  Float
   createdAt   DateTime @default(now())
-
+  points      Int  @default(0)
   testcases   TestCase[]
   submissions Submission[]
 }
