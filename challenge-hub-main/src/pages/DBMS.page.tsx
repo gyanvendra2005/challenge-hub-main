@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Search, Database, ChevronDown, ChevronUp } from "lucide-react";
-import { Input } from "./ui/input";
-import { Badge } from "./ui/badge";
+import { Input } from "../components/ui/input";
+import { Badge } from "../components/ui/badge";
 
 interface Question {
   id: number;
@@ -14,145 +14,557 @@ interface Question {
 const dbmsQuestions: Question[] = [
   {
     id: 1,
-    question: "What is DBMS?",
-    answer: "DBMS stands for Database Management System. It is a software system that allows users to create, manipulate, and manage databases. It provides an interface between the database and users or application programs, ensuring data is consistently organized and easily accessible.",
-    category: "Fundamentals",
+    question: "What is Object Oriented Programming (OOPs)?",
+    answer: `Object Oriented Programming is a programming paradigm where the complete software operates as a bunch of objects talking to each other. An object is a collection of data and the methods which operate on that data.`,
+    category: "OOP",
     difficulty: "Basic"
   },
   {
     id: 2,
-    question: "What is the difference between DBMS and RDBMS?",
-    answer: "DBMS stores data as files, while RDBMS stores data in tabular form (tables with rows and columns). RDBMS supports relationships between tables using foreign keys, follows ACID properties, and supports SQL. Examples: DBMS - File systems, XML; RDBMS - MySQL, PostgreSQL, Oracle.",
-    category: "Fundamentals",
+    question: "Why OOPs?",
+    answer: `The main advantage of OOP is better manageable code that covers the following:
+
+The overall understanding of the software is increased as the distance between the language spoken by developers and that spoken by users.
+Object orientation eases maintenance by the use of encapsulation.  One can easily change the underlying representation by keeping the methods the same.
+The OOPs paradigm is mainly useful for relatively big software.`,
+    category: "OOP",
     difficulty: "Basic"
   },
   {
     id: 3,
-    question: "What is a primary key?",
-    answer: "A primary key is a column or set of columns that uniquely identifies each row in a table. It cannot contain NULL values and must contain unique values. A table can have only one primary key.",
-    category: "Keys & Constraints",
-    difficulty: "Basic"
+    question: "What other paradigms of programming exist besides OOPs?",
+    answer: `The programming paradigm is referred to the technique or approach of writing a program. The programming paradigms can be classified into the following types:
+
+1. Imperative Programming Paradigm
+
+It is a programming paradigm that works by changing the program state through assignment statements. The main focus in this paradigm is on how to achieve the goal.
+
+Procedural Programming Paradigm: Based on procedure calls.
+Object-Oriented Programming: Uses objects.
+Parallel Programming: Executes tasks concurrently.
+
+2. Declarative Programming Paradigm
+
+Logical Programming: Based on formal logic.
+Functional Programming: Uses functions.
+Database Programming Paradigm: Manages structured data.`,
+    category: "OOP",
+    difficulty: "Intermediate"
   },
   {
     id: 4,
-    question: "What is a foreign key?",
-    answer: "A foreign key is a column or set of columns in one table that refers to the primary key in another table. It establishes a relationship between two tables and enforces referential integrity.",
-    category: "Keys & Constraints",
-    difficulty: "Basic"
+    question: "What is the difference between Structured Programming and OOP?",
+    answer: `OOP is based on objects and follows bottom-up approach.
+Structured programming is based on functions and follows top-down approach.
+
+OOP restricts data access and improves security.
+Structured programming allows free data flow.`,
+    category: "OOP",
+    difficulty: "Intermediate"
   },
   {
     id: 5,
-    question: "What are the ACID properties?",
-    answer: "ACID stands for Atomicity (transaction is all or nothing), Consistency (database remains in consistent state), Isolation (concurrent transactions don't interfere), and Durability (committed changes are permanent even after system failure).",
-    category: "Transactions",
-    difficulty: "Intermediate"
+    question: "What are some commonly used OOP languages?",
+    answer: `C++
+Java
+Python
+JavaScript
+C#
+Ruby`,
+    category: "OOP",
+    difficulty: "Basic"
   },
   {
     id: 6,
-    question: "What is normalization?",
-    answer: "Normalization is the process of organizing data in a database to reduce redundancy and improve data integrity. It involves dividing large tables into smaller tables and defining relationships between them. Common forms: 1NF, 2NF, 3NF, BCNF.",
-    category: "Normalization",
-    difficulty: "Intermediate"
+    question: "What is a Class?",
+    answer: `A class is a building block of Object-Oriented Programs. It is a user-defined data type that contains the data members and member functions that operate on the data members.`,
+    category: "OOP",
+    difficulty: "Basic"
   },
   {
     id: 7,
-    question: "What is denormalization?",
-    answer: "Denormalization is the process of adding redundant data to a normalized database to improve read performance. It's a trade-off between data redundancy and query performance, often used in data warehousing.",
-    category: "Normalization",
-    difficulty: "Advanced"
+    question: "What is an Object?",
+    answer: `An object is an instance of a class.
+
+#include <iostream>
+using namespace std;
+
+class Student {
+public:
+    string name;
+};
+
+int main()
+{
+    Student student1;
+    student1.name = "Rahul";
+
+    cout << "student1.name: " << student1.name;
+
+    return 0;
+}
+
+Output
+student1.name: Rahul`,
+    category: "OOP",
+    difficulty: "Basic"
   },
   {
     id: 8,
-    question: "What is a Join? Explain different types.",
-    answer: "A Join is used to combine rows from two or more tables based on a related column. Types: INNER JOIN (matching rows), LEFT JOIN (all from left + matching from right), RIGHT JOIN (all from right + matching from left), FULL OUTER JOIN (all rows from both), CROSS JOIN (Cartesian product).",
-    category: "SQL Queries",
-    difficulty: "Intermediate"
+    question: "What are the main features of OOPs?",
+    answer: `Encapsulation
+Data Abstraction
+Polymorphism
+Inheritance`,
+    category: "OOP",
+    difficulty: "Basic"
   },
   {
     id: 9,
-    question: "What is an index? Why is it used?",
-    answer: "An index is a database structure that improves the speed of data retrieval operations on a table. It works like a book index - instead of scanning the entire table, the database can use the index to find data quickly. Trade-off: faster reads but slower writes and additional storage.",
-    category: "Performance",
-    difficulty: "Intermediate"
+    question: "What is Encapsulation?",
+    answer: `Encapsulation is the binding of data and methods that manipulate them into a single unit such that the sensitive data is hidden from the users.`,
+    category: "OOP",
+    difficulty: "Basic"
   },
   {
     id: 10,
-    question: "What is the difference between DELETE and TRUNCATE?",
-    answer: "DELETE removes rows one by one, can use WHERE clause, slower, can be rolled back, triggers are fired. TRUNCATE removes all rows at once, cannot use WHERE, faster, cannot be rolled back (in most DBMS), triggers are not fired. DELETE is DML, TRUNCATE is DDL.",
-    category: "SQL Queries",
-    difficulty: "Intermediate"
+    question: "What is Abstraction?",
+    answer: `Abstraction means showing only necessary information and hiding implementation details.`,
+    category: "OOP",
+    difficulty: "Basic"
   },
+
   {
     id: 11,
-    question: "What is a transaction?",
-    answer: "A transaction is a sequence of one or more SQL operations treated as a single unit of work. It must satisfy ACID properties. A transaction begins with BEGIN TRANSACTION and ends with either COMMIT (save changes) or ROLLBACK (undo changes).",
-    category: "Transactions",
+    question: "What is Inheritance?",
+    answer: `A class is derived from another class and inherits its properties.`,
+    category: "OOP",
     difficulty: "Basic"
   },
   {
     id: 12,
-    question: "What is a deadlock?",
-    answer: "A deadlock occurs when two or more transactions are waiting for each other to release locks, creating a circular dependency. None of the transactions can proceed. DBMS detects deadlocks and resolves them by aborting one transaction.",
-    category: "Transactions",
-    difficulty: "Advanced"
+    question: "What is Polymorphism?",
+    answer: `Polymorphism means having multiple forms and behavior based on context.`,
+    category: "OOP",
+    difficulty: "Basic"
   },
   {
     id: 13,
-    question: "What is a view?",
-    answer: "A view is a virtual table based on the result of a SQL query. It contains rows and columns from one or more tables. Views don't store data themselves but display data stored in other tables. They provide security, simplify complex queries, and present data in different ways.",
-    category: "Database Objects",
+    question: "What is method overloading?",
+    answer: `Multiple methods with same name but different parameters.`,
+    category: "OOP",
     difficulty: "Basic"
   },
   {
     id: 14,
-    question: "What is a stored procedure?",
-    answer: "A stored procedure is a prepared SQL code that you can save and reuse. It's stored in the database and can accept parameters, perform operations, and return results. Benefits: reusability, better performance, security, reduced network traffic.",
-    category: "Database Objects",
-    difficulty: "Intermediate"
+    question: "What is method overriding?",
+    answer: `Redefining parent method in child class.`,
+    category: "OOP",
+    difficulty: "Basic"
   },
   {
     id: 15,
-    question: "What is a trigger?",
-    answer: "A trigger is a stored procedure that automatically executes when a specific event (INSERT, UPDATE, DELETE) occurs on a table. Triggers are used to maintain data integrity, enforce business rules, and audit changes. Types: BEFORE trigger, AFTER trigger.",
-    category: "Database Objects",
-    difficulty: "Advanced"
+    question: "What is constructor?",
+    answer: `class base {
+public:
+    base() { cout << "This is a constructor"; }
+};`,
+    category: "OOP",
+    difficulty: "Basic"
   },
   {
     id: 16,
-    question: "What is the difference between WHERE and HAVING clause?",
-    answer: "WHERE filters rows before grouping, works with individual rows, cannot use aggregate functions. HAVING filters groups after grouping, works with groups of rows, can use aggregate functions. Example: WHERE salary > 50000 vs HAVING AVG(salary) > 50000.",
-    category: "SQL Queries",
-    difficulty: "Intermediate"
+    question: "What is destructor?",
+    answer: `class base {
+public:
+    ~base() { cout << "This is a destructor"; }
+};`,
+    category: "OOP",
+    difficulty: "Basic"
   },
   {
     id: 17,
-    question: "What are aggregate functions?",
-    answer: "Aggregate functions perform calculations on a set of values and return a single value. Common functions: COUNT() - counts rows, SUM() - sum of values, AVG() - average, MAX() - maximum value, MIN() - minimum value. Used with GROUP BY clause.",
-    category: "SQL Queries",
+    question: "What is DBMS?",
+    answer: `A Database Management System (DBMS) is software that is used to manage and organize databases.`,
+    category: "DBMS",
     difficulty: "Basic"
   },
   {
     id: 18,
-    question: "What is 1NF, 2NF, and 3NF?",
-    answer: "1NF: Each column contains atomic values, no repeating groups. 2NF: Satisfies 1NF + no partial dependency (non-key attributes fully depend on primary key). 3NF: Satisfies 2NF + no transitive dependency (non-key attributes don't depend on other non-key attributes).",
-    category: "Normalization",
-    difficulty: "Advanced"
+    question: "What are advantages of DBMS?",
+    answer: `Data Integrity
+Data Security
+Reduced Redundancy
+Backup and Recovery
+Concurrent Access`,
+    category: "DBMS",
+    difficulty: "Basic"
   },
   {
     id: 19,
-    question: "What is a candidate key?",
-    answer: "A candidate key is a column or set of columns that can uniquely identify any row in a table. A table can have multiple candidate keys. The candidate key chosen as the main key becomes the primary key, others become alternate keys.",
-    category: "Keys & Constraints",
-    difficulty: "Intermediate"
+    question: "What is Primary Key?",
+    answer: `Unique identifier for each record.`,
+    category: "DBMS",
+    difficulty: "Basic"
   },
   {
     id: 20,
-    question: "What is the difference between clustered and non-clustered index?",
-    answer: "Clustered index: Determines physical order of data in table, only one per table, faster for range queries. Non-clustered index: Creates separate structure pointing to data, multiple allowed per table, faster for specific lookups. Primary key creates clustered index by default.",
-    category: "Performance",
+    question: "What is Foreign Key?",
+    answer: `Used to link tables.`,
+    category: "DBMS",
+    difficulty: "Basic"
+  },
+  {
+    id: 21,
+    question: "What is denormalization? How does it differ from normalization?",
+    answer: `Denormalization is the process of combining tables to improve query performance, often by introducing redundancy. While normalization minimizes redundancy, denormalization sacrifices some of it to improve speed for read-heavy operations.
+
+Difference:
+
+Normalization: Focuses on minimizing redundancy and improving data integrity.
+Denormalization: Adds redundancy for performance optimization in some cases.`,
+    category: "DBMS",
+    difficulty: "Intermediate"
+  },
+  {
+    id: 22,
+    question: "What is a candidate key in DBMS?",
+    answer: `A Candidate Key is a set of one or more attributes that can uniquely identify a tuple in a relation. A relation can have multiple candidate keys, and one of them is chosen as the primary key.`,
+    category: "DBMS",
+    difficulty: "Intermediate"
+  },
+  {
+    id: 23,
+    question: "What is the use of the SQL SELECT statement?",
+    answer: `The SELECT statement is used to query data from one or more tables. It allows you to retrieve specific columns or all columns, optionally applying filters (WHERE), sorting (ORDER BY), and joining multiple tables.
+
+Example:
+
+SELECT NAME, AGE FROM STUDENT WHERE AGE > 18;`,
+    category: "DBMS",
+    difficulty: "Basic"
+  },
+  {
+    id: 24,
+    question: "What is a view in DBMS? How does it differ from a table?",
+    answer: `A View is a virtual table created by querying one or more base tables. It does not store data physically but dynamically retrieves it when queried. Unlike a table, a view does not store its own data but presents data from other tables.`,
+    category: "DBMS",
+    difficulty: "Intermediate"
+  },
+  {
+    id: 25,
+    question: "What are the different types of relationships in DBMS?",
+    answer: `The three main types of relationships in DBMS are:
+
+One-to-One (1:1): A record in one table is associated with a single record in another table.
+One-to-Many (1:M): A record in one table is associated with multiple records in another table.
+Many-to-Many (M:M): Multiple records in one table are associated with multiple records in another table.`,
+    category: "DBMS",
+    difficulty: "Basic"
+  },
+  {
+    id: 26,
+    question: "Explain the concept of a schema in DBMS.",
+    answer: `A schema in DBMS is the structure that defines the organization of data in a database. It includes tables, views, relationships, and other elements.`,
+    category: "DBMS",
+    difficulty: "Intermediate"
+  },
+  {
+    id: 27,
+    question: "What are constraints in DBMS?",
+    answer: `Constraints in DBMS are rules that limit the type of data that can be inserted into a table to ensure data integrity and consistency.`,
+    category: "DBMS",
+    difficulty: "Basic"
+  },
+  {
+    id: 28,
+    question: "What are the different types of constraints in DBMS?",
+    answer: `NOT NULL
+PRIMARY KEY
+FOREIGN KEY
+UNIQUE
+CHECK
+DEFAULT`,
+    category: "DBMS",
+    difficulty: "Basic"
+  },
+  {
+    id: 29,
+    question: "What is the difference between DELETE and TRUNCATE?",
+    answer: `DELETE removes specific rows and can be rolled back.
+TRUNCATE removes all rows and cannot be rolled back.`,
+    category: "DBMS",
+    difficulty: "Basic"
+  },
+  {
+    id: 30,
+    question: "What is an index in DBMS?",
+    answer: `An index is a data structure that improves the speed of data retrieval operations on a database table.`,
+    category: "DBMS",
+    difficulty: "Intermediate"
+  },
+
+  {
+    id: 31,
+    question: "What is the role of DBA?",
+    answer: `Database Administrator manages database design, security, backup, recovery, and performance tuning.`,
+    category: "DBMS",
+    difficulty: "Intermediate"
+  },
+  {
+    id: 32,
+    question: "What is ER Diagram?",
+    answer: `An Entity-Relationship Diagram (ERD) is a visual representation of entities and relationships in a database.`,
+    category: "DBMS",
+    difficulty: "Basic"
+  },
+  {
+    id: 33,
+    question: "What is JOIN in SQL?",
+    answer: `SELECT * FROM Student
+INNER JOIN Course ON Student.ID = Course.StudentID;
+
+SELECT * FROM Student
+LEFT JOIN Course ON Student.ID = Course.StudentID;
+
+SELECT * FROM Student
+RIGHT JOIN Course ON Student.ID = Course.StudentID;
+
+SELECT * FROM Student
+FULL JOIN Course ON Student.ID = Course.StudentID;
+
+SELECT * FROM Student
+CROSS JOIN Course;`,
+    category: "DBMS",
+    difficulty: "Intermediate"
+  },
+  {
+    id: 34,
+    question: "What is subquery?",
+    answer: `SELECT Name FROM Student
+WHERE Age > (SELECT AVG(Age) FROM Student);`,
+    category: "DBMS",
+    difficulty: "Intermediate"
+  },
+  {
+    id: 35,
+    question: "What are aggregate functions?",
+    answer: `SELECT COUNT(*) FROM Student;
+SELECT SUM(Amount) FROM Orders;
+SELECT AVG(Salary) FROM Employees;
+SELECT MAX(Age) FROM Student;
+SELECT MIN(Salary) FROM Employees;`,
+    category: "DBMS",
+    difficulty: "Basic"
+  },
+  {
+    id: 36,
+    question: "What is transaction in DBMS?",
+    answer: `A transaction is a sequence of operations executed as a single unit of work.`,
+    category: "DBMS",
+    difficulty: "Intermediate"
+  },
+  {
+    id: 37,
+    question: "What is ACID property?",
+    answer: `Atomicity
+Consistency
+Isolation
+Durability`,
+    category: "DBMS",
+    difficulty: "Intermediate"
+  },
+  {
+    id: 38,
+    question: "What is stored procedure?",
+    answer: `CREATE PROCEDURE GetStudentDetails(IN student_id INT)
+BEGIN
+   SELECT * FROM Student WHERE ID = student_id;
+END;`,
+    category: "DBMS",
+    difficulty: "Intermediate"
+  },
+  {
+    id: 39,
+    question: "What is trigger?",
+    answer: `CREATE TRIGGER after_student_insert
+AFTER INSERT ON Student
+FOR EACH ROW
+BEGIN
+   INSERT INTO AuditLog (Action, StudentID, ActionTime)
+   VALUES ('INSERT', NEW.ID, NOW());
+END;`,
+    category: "DBMS",
     difficulty: "Advanced"
   },
-];
+  {
+    id: 40,
+    question: "Difference between trigger and stored procedure?",
+    answer: `Trigger executes automatically.
+Stored procedure is manually executed.`,
+    category: "DBMS",
+    difficulty: "Intermediate"
+  },
+  {
+    id: 41,
+    question: "What is the difference between UNION and UNION ALL?",
+    answer: `UNION removes duplicates.
+UNION ALL does not remove duplicates and is faster.
+
+Example:
+
+SELECT Name FROM Students
+UNION
+SELECT Name FROM Teachers;
+
+SELECT Name FROM Students
+UNION ALL
+SELECT Name FROM Teachers;`,
+    category: "DBMS",
+    difficulty: "Intermediate"
+  },
+  {
+    id: 42,
+    question: "Explain indexing in DBMS.",
+    answer: `Indexing is used to speed up data retrieval by creating a data structure for quick lookup.
+
+Types:
+Single-column index
+Composite index
+Unique index`,
+    category: "DBMS",
+    difficulty: "Intermediate"
+  },
+  {
+    id: 43,
+    question: "Explain normalization with forms.",
+    answer: `Normalization reduces redundancy and improves data integrity.
+
+1NF: Atomic values
+2NF: Remove partial dependency
+3NF: Remove transitive dependency
+BCNF: Every determinant is candidate key`,
+    category: "DBMS",
+    difficulty: "Advanced"
+  },
+  {
+    id: 44,
+    question: "Difference between INNER JOIN and OUTER JOIN?",
+    answer: `INNER JOIN returns only matching rows.
+OUTER JOIN returns all rows including non-matching with NULL values.`,
+    category: "DBMS",
+    difficulty: "Intermediate"
+  },
+  {
+    id: 45,
+    question: "What is data redundancy?",
+    answer: `Data redundancy is duplication of data which can cause inconsistency.`,
+    category: "DBMS",
+    difficulty: "Basic"
+  },
+  {
+    id: 46,
+    question: "What is deadlock?",
+    answer: `Deadlock occurs when two transactions wait for each other to release resources.`,
+    category: "DBMS",
+    difficulty: "Advanced"
+  },
+  {
+    id: 47,
+    question: "What is cursor?",
+    answer: `DECLARE cursor_example CURSOR FOR
+SELECT * FROM Employee;`,
+    category: "DBMS",
+    difficulty: "Advanced"
+  },
+  {
+    id: 48,
+    question: "Types of locks in DBMS?",
+    answer: `Shared Lock
+Exclusive Lock
+Intent Lock
+Update Lock`,
+    category: "DBMS",
+    difficulty: "Advanced"
+  },
+  {
+    id: 49,
+    question: "Clustered vs Non-clustered index?",
+    answer: `Clustered index sorts data physically.
+Non-clustered index stores pointers.`,
+    category: "DBMS",
+    difficulty: "Intermediate"
+  },
+  {
+    id: 50,
+    question: "What is COMMIT and ROLLBACK?",
+    answer: `COMMIT saves changes permanently.
+ROLLBACK undoes changes.`,
+    category: "DBMS",
+    difficulty: "Basic"
+  },
+
+  {
+    id: 51,
+    question: "Difference between super key and candidate key?",
+    answer: `Super key may contain extra attributes.
+Candidate key is minimal super key.`,
+    category: "DBMS",
+    difficulty: "Intermediate"
+  },
+  {
+    id: 52,
+    question: "Primary key vs Unique key?",
+    answer: `Primary key cannot have NULL.
+Unique key can have NULL.`,
+    category: "DBMS",
+    difficulty: "Basic"
+  },
+  {
+    id: 53,
+    question: "What is referential integrity?",
+    answer: `Ensures foreign key matches primary key.`,
+    category: "DBMS",
+    difficulty: "Intermediate"
+  },
+  {
+    id: 54,
+    question: "How DBMS handles concurrency?",
+    answer: `Using locking, timestamp, optimistic control, and two-phase locking.`,
+    category: "DBMS",
+    difficulty: "Advanced"
+  },
+  {
+    id: 55,
+    question: "Advantages of foreign keys?",
+    answer: `Maintains integrity, prevents orphan records, supports cascading.`,
+    category: "DBMS",
+    difficulty: "Intermediate"
+  },
+  {
+    id: 56,
+    question: "What is transaction log?",
+    answer: `Records all database transactions for recovery.`,
+    category: "DBMS",
+    difficulty: "Advanced"
+  },
+  {
+    id: 57,
+    question: "What is materialized view?",
+    answer: `CREATE MATERIALIZED VIEW SalesSummary AS
+SELECT Product, SUM(Quantity) FROM Sales GROUP BY Product;`,
+    category: "DBMS",
+    difficulty: "Advanced"
+  },
+  {
+    id: 58,
+    question: "What is GROUP BY?",
+    answer: `SELECT Department, COUNT(*) FROM Employees
+GROUP BY Department;`,
+    category: "DBMS",
+    difficulty: "Basic"
+  }
+]
 
 const QuestionCard = ({ question }: { question: Question }) => {
   const [isOpen, setIsOpen] = useState(false);

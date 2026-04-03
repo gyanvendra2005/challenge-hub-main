@@ -14,6 +14,8 @@ import Signin from "./pages/Signin.tsx";
 import Profile from "./pages/Profile.tsx";
 import CSFundamentalsPage from "./pages/CsFundamentals.tsx";
 import OOPSPage from "./pages/OOPsPage.tsx";
+import DBMSPage from "./pages/DBMS.page.tsx";
+import ResumeBuilder from "./pages/ResumeBuilder.tsx";
 
 const queryClient = new QueryClient();
 
@@ -34,6 +36,8 @@ const App = () => (
           <Route path="/profile" element={<Profile />} />
           <Route path="/cs-fundamentals" element={<CSFundamentalsPage />}/>
           <Route path="/cs-fundamentals/oops" element={<OOPSPage />} />
+          <Route path="/cs-fundamentals/dbms" element={<DBMSPage />} />
+          <Route path="/resume-builder" element={<ResumeBuilder />} />
         </Routes>
       </BrowserRouter>  
     </TooltipProvider>

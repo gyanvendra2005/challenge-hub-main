@@ -50,7 +50,7 @@ const CSFundamentalsPage = () => {
       description: "Master classes, objects, inheritance, polymorphism, encapsulation, and abstraction concepts for technical interviews.",
       icon: Code,
       color: "purple",
-      questionsCount: 20,
+      questionsCount: 60,
       link: "/cs-fundamentals/oops",
       gradient: "from-purple-600 to-pink-600"
     },
@@ -59,7 +59,7 @@ const CSFundamentalsPage = () => {
       description: "Learn SQL, normalization, transactions, indexing, and database design principles asked in interviews.",
       icon: Database,
       color: "blue",
-      questionsCount: 20,
+      questionsCount: 58,
       link: "/cs-fundamentals/dbms",
       gradient: "from-blue-600 to-cyan-600"
     },
