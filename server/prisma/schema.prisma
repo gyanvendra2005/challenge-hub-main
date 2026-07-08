@@ -25,6 +25,7 @@ model User {
   skills String[]
   totalActivityDays Int @default(0)
   submissions Submission[]
+  solvedProblems SolvedProblem[]
 }
 
 model Problem {
@@ -38,6 +39,20 @@ model Problem {
   points      Int  @default(0)
   testcases   TestCase[]
   submissions Submission[]
+  solvedby    SolvedProblem[]
+}
+
+model SolvedProblem {
+  id String @id @default(uuid())
+
+  userId String
+  problemId String
+
+  solvedAt DateTime @default(now())
+  user User @relation(fields: [userId], references: [id])
+  problem Problem @relation(fields: [problemId], references: [id])
+
+  @@unique([userId, problemId])
 }
 
 model TestCase {

@@ -15,12 +15,13 @@ export default function profile() {
   const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
   const [skills, setSkills] = useState<string[]>([]);
+  const token = localStorage.getItem("token");
  
 
   const fetchProfileData = async () => {
     try {
       const token = localStorage.getItem("token");
-      const response = await axios.get("http://localhost:4000/api/profile", {
+      const response = await axios.get("http://localhost:5000/api/profile", {
         headers: {
           Authorization: `Bearer ${token}`,
         },
@@ -39,7 +40,12 @@ export default function profile() {
         fetchProfileData();
     }, []);
 
-
+    useEffect(() => {
+        if (!token) {
+            window.location.href = "/signin"; // Redirect to signin page if token doesn't exist
+        }
+    }, [token]);
+  
   return (
     <div className="min-h-screen bg-black text-white p-4 md:p-6">
       <div className="w-full max-w-7xl mx-auto">

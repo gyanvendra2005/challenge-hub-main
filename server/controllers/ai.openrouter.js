@@ -12,7 +12,7 @@ export const explainCode = async (req, res) => {
       {
         role: "system",
         content:
-          "You are a coding mentor. Explain code simply with time complexity in 3 sentences.",
+          "You are a coding mentor. Explain code simply with time complexity in 3 sentences and if there is in any error, please high light it.",
       },
       {
         role: "user",

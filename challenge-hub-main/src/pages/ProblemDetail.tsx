@@ -19,6 +19,7 @@ import {
   CheckCircle,
   Dot,
   DotIcon,
+  History,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -33,6 +34,7 @@ import {
 import { useCallback, useEffect, useState } from "react";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import axios from "axios";
+import { Loader } from "lucide-react";
 
 const difficultyVariant = (d: Difficulty) =>
   d === "Easy" ? "easy" : d === "Medium" ? "medium" : "hard";
@@ -76,19 +78,43 @@ const ProblemDetail = () => {
   const [isloading, setIsLoading] = useState(false);
   const [activeTab, setActiveTab] = useState("explain");
   const [testCases, setTestCases] = useState([]);
+  const [isLoaded, setIsLoaded] = useState(false);
+  const [isSolved, setIsSolved] = useState(false);
+  const [submissions, setSubmissions] = useState([]);
+  const [active, setactive] = useState<number>();
 
   // range 0-10
   const randomActive = Math.floor(Math.random() * 10);
+  // sample data of submissions
+  const sampleSubmissions = [
+    {
+      status: "Accepted",
+      time: "0.123s",
+      memory: "12.3MB",
+      language: "TypeScript",
+      code: `function twoSum(nums: number[], target: number): number[] {`,
+    },
+    {
+      status: "Wrong Answer",
+      time: "0.456s",
+      memory: "15.6MB",
+      language: "Python",
+      code: `def two_sum(nums, target):`,
+    },
+    {
+      status: "Time Limit Exceeded",
+      time: "1.234s",
+      memory: "20.1MB",
+      language: "Java",
+      code: `public int[] twoSum(int[] nums, int target) {`,
+    },
+  ];
 
   const fetchProblem = async () => {
     try {
-      const response = await axios(`http://localhost:4000/api/problems/${id}`);
-      // console.log(response.data.data.title);
-      // console.log(response.data.data.description);
-      // console.log(response.data.data.difficulty);
-      // console.log(response.data.data.topics);
-
+      const response = await axios(`http://localhost:5000/api/problems/${id}`);
       setProblem(response.data.data);
+      setIsLoaded(true);
     } catch (error) {
       console.error("Error fetching problem:", error);
     }
@@ -96,7 +122,9 @@ const ProblemDetail = () => {
 
   const fetchTestCases = async () => {
     try {
-      const response = await axios(`http://localhost:4000/api/problems/${id}/testcases`);
+      const response = await axios(
+        `http://localhost:5000/api/problems/${id}/testcases`,
+      );
       console.log(response.data.data);
       setTestCases(response.data.data);
     } catch (error) {
@@ -104,10 +132,38 @@ const ProblemDetail = () => {
     }
   };
 
+  // IsSolved check
+  const checkIfSolved = async () => {
+    try {
+      const token = localStorage.getItem("token");
+      const response = await axios.get(
+        `http://localhost:5000/api/solved/${id}`,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        },
+      );
+      console.log("Is problem solved:", response.data.isSolved);
+      setIsSolved(response.data.isSolved);
+    } catch (error) {
+      console.error("Error checking if problem is solved:", error);
+    }
+  };
+
   useEffect(() => {
     fetchProblem();
     fetchTestCases();
+    checkIfSolved();
   }, [id]);
+
+  if (!isLoaded) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-black text-white">
+        <Loader className="h-8 w-8 animate-spin" />
+      </div>
+    );
+  }
 
   if (!problem) {
     return (
@@ -140,7 +196,7 @@ const ProblemDetail = () => {
   const explainCode = async () => {
     try {
       setIsLoading(true);
-      const res = await axios.post("http://localhost:4000/api/ai/explain", {
+      const res = await axios.post("http://localhost:5000/api/ai/explain", {
         code,
       });
 
@@ -157,10 +213,9 @@ const ProblemDetail = () => {
   const getHint = async () => {
     try {
       setIsLoading(true);
-      const res = await axios.post("http://localhost:4000/api/ai/hints", {
+      const res = await axios.post("http://localhost:5000/api/ai/hints", {
         code: problem.title,
       });
-
       setAiOutput(res.data.explanation);
       console.log(res.data.explanation);
       setIsLoading(false);
@@ -174,7 +229,7 @@ const ProblemDetail = () => {
   const findBugs = async () => {
     try {
       setIsLoading(true);
-      const res = await axios.post("http://localhost:4000/api/ai/bugs", {
+      const res = await axios.post("http://localhost:5000/api/ai/bugs", {
         code,
       });
 
@@ -184,6 +239,27 @@ const ProblemDetail = () => {
     } catch (err) {
       console.error(err);
       setIsLoading(false);
+    }
+  };
+
+  // get submission
+  const getSubmission = async () => {
+    try {
+      const token = localStorage.getItem("token");
+      const res = await axios.get(
+        `http://localhost:5000/api/submissions/${id}`,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        },
+      );
+      console.log("hi:", res.data.submission);
+
+      setSubmissions(res.data.submission);
+      console.log("Submissions:", res.data.submission);
+    } catch (err) {
+      console.error(err);
     }
   };
 
@@ -199,6 +275,13 @@ const ProblemDetail = () => {
                   className="gap-1.5 data-[state=active]:bg-transparent data-[state=active]:border-b-2 data-[state=active]:border-primary rounded-none"
                 >
                   <BookOpen className="h-3.5 w-3.5" /> Description
+                </TabsTrigger>
+                <TabsTrigger
+                  value="submissions"
+                  className="gap-1.5 data-[state=active]:bg-transparent data-[state=active]:border-b-2 data-[state=active]:border-primary rounded-none"
+                  onClick={getSubmission}
+                >
+                  <History className="w-3.5 h-3.5" /> Submissions
                 </TabsTrigger>
                 <TabsTrigger
                   value="hints"
@@ -239,7 +322,7 @@ const ProblemDetail = () => {
                   </div>
                   {/* solved//unsolved */}
                   <div>
-                    {problem.solved ? (
+                    {isSolved ? (
                       <div className="flex justify-end items-center gap-1.5 text-easy text-sm font-medium">
                         <CheckCircle2 className="h-4 w-4" /> Solved
                       </div>
@@ -280,10 +363,10 @@ const ProblemDetail = () => {
                         <span className="text-muted-foreground">Input:</span>{" "}
                         <span className="text-primary">{ex.input}</span>
                       </p>
-                          <p>
-                            <span className="text-muted-foreground">Output:</span>{" "}
-                            <span className="text-primary">{ex.output}</span>
-                          </p>
+                      <p>
+                        <span className="text-muted-foreground">Output:</span>{" "}
+                        <span className="text-primary">{ex.output}</span>
+                      </p>
                       {/* {ex.explanation && (
                           <p className="text-muted-foreground pt-1">
                             {ex.explanation}
@@ -320,7 +403,94 @@ const ProblemDetail = () => {
                 </div>
               </TabsContent>
 
-              <TabsContent value="hints" className="p-6">
+              {/* Submissions Tab */}
+
+              <TabsContent value="submissions" className="p-6 min-h-screen">
+                <div className="space-y-4">
+                  {/* <div className="rounded-md bg-muted p-4 border-l-2 border-medium">
+                    <p className="text-sm text-muted-foreground">
+                       Your submissions will appear here. You can view the status of each submission, including whether it passed or failed the test cases.
+                    </p>
+                  </div> */}
+                  {/* <div className="rounded-md bg-muted p-4 border-l-2 border-primary"> */}
+                  {sampleSubmissions.length === 0 ? (
+                    <p className="text-sm text-muted-foreground">
+                      No submissions yet. Submit your code to see the results
+                      here.
+                    </p>
+                  ) : (
+                    <div className="space-y-2">
+                      {submissions?.map((submission, index) => (
+                        <button
+                          key={submission.id}
+                          onClick={() => {
+                            setCode(submission.code);
+                            setactive(index);
+                          }}
+                          className={`w-full rounded-lg border transition-all duration-200 text-left
+      ${
+        active === index
+          ? "border-primary bg-primary/10 ring-2 ring-primary/40 shadow-md"
+          : "border-border bg-card hover:bg-muted hover:border-primary/40"
+      }`}
+                        >
+                          <div className="flex items-center justify-between p-4">
+                            <div className="space-y-2">
+                              <div className="flex items-center gap-3">
+                                <span className="font-semibold text-sm">
+                                  Submission #{submissions.length - index}
+                                </span>
+
+                                <span
+                                  className={`text-xs font-semibold px-2 py-1 rounded-full
+              ${
+                submission.status.toLowerCase() === "accepted"
+                  ? "bg-green-500/15 text-green-500"
+                  : "bg-red-500/15 text-red-500"
+              }`}
+                                >
+                                  {submission.status}
+                                </span>
+                              </div>
+
+                              <div className="flex flex-wrap gap-5 text-xs text-muted-foreground">
+                                <span>
+                                  {" "}
+                                  {new Date(
+                                    submission.createdAt,
+                                  ).toLocaleString("en-IN", {
+                                    day: "2-digit",
+                                    month: "short",
+                                    year: "numeric",
+                                    hour: "2-digit",
+                                    minute: "2-digit",
+                                    hour12: true,
+                                  })}
+                                </span>
+
+                                <span>{submission.memory ?? "--"} KB</span>
+
+                                <span>{submission.time ?? "--"} ms</span>
+
+                                <span>{submission.language}</span>
+                              </div>
+                            </div>
+
+                            {active === index && (
+                              <div className="rounded-full bg-primary px-3 py-1 text-xs font-semibold text-primary-foreground">
+                                Viewing
+                              </div>
+                            )}
+                          </div>
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                  {/* </div> */}
+                </div>
+              </TabsContent>
+
+              <TabsContent value="hints" className="p-6 min-h-screen">
                 <div className="space-y-4">
                   <div className="rounded-md bg-muted p-4 border-l-2 border-medium">
                     <p className="text-sm text-muted-foreground">
@@ -347,7 +517,7 @@ const ProblemDetail = () => {
           className="h-full rounded-lg border"
         >
           <ResizablePanel defaultSize={60} minSize={30}>
-            <div className=" gap-6">
+            <div className="gap-6">
               {/* Right: Code Editor placeholder */}
               <div className="rounded-lg border border-border bg-card overflow-hidden flex flex-col">
                 <CodeEditor
@@ -366,14 +536,18 @@ const ProblemDetail = () => {
                 <p className="text-sm text-muted-foreground">
                   {testCases.map((tc, i) => (
                     <div key={i} className="mb-4">
-                      <p className="text-xs text-muted-foreground">Test Case {i + 1}:</p>
+                      <p className="text-xs text-muted-foreground">
+                        Test Case {i + 1}:
+                      </p>
                       <div className="rounded-md bg-muted p-3 font-mono text-xs">
                         <p>
                           <span className="text-muted-foreground">Input:</span>{" "}
                           <span className="text-primary">{tc.input}</span>
                         </p>
                         <p>
-                          <span className="text-muted-foreground">Expected Output:</span>{" "}
+                          <span className="text-muted-foreground">
+                            Expected Output:
+                          </span>{" "}
                           <span className="text-primary">{tc.output}</span>
                         </p>
                       </div>
@@ -454,7 +628,7 @@ const ProblemDetail = () => {
               </div>
             ) : (
               <div className="text-muted-foreground text-center py-6">
-                Click a button to get AI help ✨
+                Click a button to get AI help 
               </div>
             )}
           </div>

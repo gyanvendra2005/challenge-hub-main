@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Link } from "react-router-dom";
 import axios from "axios";
+import { Loader } from 'lucide-react';
 
 
 // Mock data types (replace with your actual types)
@@ -33,15 +34,6 @@ const difficultyVariant = (d: Difficulty) =>
 
 const difficulties: Difficulty[] = ["Easy", "Medium", "Hard"];
 
-// Mock problems data for demo
-// const mockProblems = [
-//   { id: 1, title: "Two Sum", difficulty: "Easy" as Difficulty, topics: ["Array", "Hash Table"], solved: true, acceptance: 49.2 },
-//   { id: 2, title: "Add Two Numbers", difficulty: "Medium" as Difficulty, topics: ["Linked List", "Math"], solved: true, acceptance: 41.1 },
-//   { id: 3, title: "Longest Substring", difficulty: "Medium" as Difficulty, topics: ["String", "Hash Table"], solved: false, acceptance: 33.8 },
-//   { id: 4, title: "Median of Two Sorted Arrays", difficulty: "Hard" as Difficulty, topics: ["Array", "Binary Search"], solved: false, acceptance: 35.3 },
-//   { id: 5, title: "Longest Palindrome", difficulty: "Medium" as Difficulty, topics: ["String", "Dynamic Programming"], solved: true, acceptance: 32.6 },
-// ];
-
 const ProblemsPage = () => {
   const [searchParams] = useSearchParams();
   const initialTopic = searchParams.get("topic") as Topic | null;
@@ -54,6 +46,13 @@ const ProblemsPage = () => {
   );
   const [showFilters, setShowFilters] = useState(!!initialTopic);
 
+  const [isLoaded, setIsLoaded] = useState(false);
+  const [solvedProblems, setSolvedProblems] = useState<any[]>([]);
+  const token = localStorage.getItem("token");
+  if (!token) {
+    window.location.href = "/signin";
+  }
+
   const toggleTopic = (t: Topic) =>
     setSelectedTopics((prev) =>
       prev.includes(t) ? prev.filter((x) => x !== t) : [...prev, t],
@@ -62,16 +61,43 @@ const ProblemsPage = () => {
   // FETCH PROBLEMS FROM API
   const fetchProblems = async () => {
     try {
-      // Uncomment when you have actual API
-      const response = await axios("http://localhost:4000/api/problems");
+      const response = await axios("http://localhost:5000/api/problems");
       setProblems(response.data.data);
       // setProblems(mockProblems);
+      setIsLoaded(true);
     } catch (error) {
       console.error("Error fetching problems:", error);
     }
   };
+   
+  // solved problems
+  const fetchSolvedProblems = async () => {
+  try {
+    const response = await axios.get(
+      "http://localhost:5000/api/solved/",
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      }
+    );
+    console.log("Solved problems response:", response.data);
+    const solvedIds = response.data.solvedProblems.map(
+      (p: any) => p.problem.id
+    );
+
+    console.log("Solved IDs:", solvedIds);
+
+    setSolvedProblems(solvedIds);
+    console.log("Solved problems fetched:", solvedIds.length);
+    console.log("Solved problems fetched:", solvedProblems);
+  } catch (error) {
+    console.error("Error fetching solved problems:", error);
+  }
+};
 
   useEffect(() => {
+    fetchSolvedProblems();
     fetchProblems();
   }, []);
 
@@ -110,13 +136,13 @@ const ProblemsPage = () => {
 
   // Calculate stats
   const stats = useMemo(() => {
-    const solved = problems.filter(p => p.solved).length;
+    const solved = solvedProblems.length;
     const total = problems.length;
-    const easy = problems.filter(p => p.difficulty === "Easy" && p.solved).length;
-    const medium = problems.filter(p => p.difficulty === "Medium" && p.solved).length;
-    const hard = problems.filter(p => p.difficulty === "Hard" && p.solved).length;
+    const easy = problems.filter(p => p.difficulty === "Easy").length;
+    const medium = problems.filter(p => p.difficulty === "Medium").length;
+    const hard = problems.filter(p => p.difficulty === "Hard").length;
     return { solved, total, easy, medium, hard };
-  }, [problems]);
+  }, [problems,solvedProblems]);
 
   const clearFilters = () => {
     setSelectedDifficulty(null);
@@ -125,6 +151,14 @@ const ProblemsPage = () => {
   };
 
   const activeFiltersCount = (selectedDifficulty ? 1 : 0) + selectedTopics.length;
+
+  if (!isLoaded) {
+  return (
+    <div className="flex min-h-screen items-center justify-center bg-black text-white">
+      <Loader className="h-8 w-8 animate-spin" />
+    </div>
+  );
+}
 
   return (
     <div className="min-h-screen bg-black text-white">

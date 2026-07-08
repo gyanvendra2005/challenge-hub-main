@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -20,11 +20,13 @@ const Signin = () => {
    const [email, setEmail] = React.useState("");
    const [password, setPassword] = React.useState("");
    const [isSubmitting,setisSubmitting] = React.useState(false);
-
+   const token = localStorage.getItem("token");
+   console.log("Token from localStorage:", token);
+    
     const haddleSubmit = async () => {
         try {
             setisSubmitting(true);
-            const response = await axios.post("http://localhost:4000/api/signin", {
+            const response = await axios.post("http://localhost:5000/api/signin", {
                 email: email,
                 password: password
             });
@@ -39,7 +41,11 @@ const Signin = () => {
         }
     };
 
-
+useEffect(() => {
+    if (token) {
+      navigate("/"); // Redirect to home page if token exists
+    }
+  }, [token, navigate]);
 
   return (
     <div

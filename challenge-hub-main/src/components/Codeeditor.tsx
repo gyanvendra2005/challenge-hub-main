@@ -36,10 +36,11 @@ const submitCode = async () => {
   setIsLoading(true);
   try {
     
-  const res =await axios.post("http://localhost:4000/api/code/submit", {
+  const res =await axios.post("http://localhost:5000/api/runs", {
   code,
-  language: "cpp",
-  problemId: "060bf691-4c84-49d5-a320-6e2caebe03f9" });
+  language: 54,
+   stdin: "10 20",
+  expected_output: "30" });
   setAiOutput(res.data.output);
 console.log(res.data);
   } catch (error) {
@@ -132,7 +133,7 @@ console.log(res.data);
       <Editor
         height="100vh"
         defaultLanguage={language}
-        defaultValue={code}
+        value={code}
         theme="hc-black"
         // className="rounded-lg border border-border bg-card overflow-hidden flex flex-col"
         onChange={(value) => setCode(value)}
